@@ -890,8 +890,21 @@ window.exportCSV = function (collectionName) {
   const data = allData[collectionName];
   if (!data || data.length === 0) return alert("Nessun dato da esportare");
 
+  const rowsForExport =
+    collectionName === "bookings"
+      ? data.map((booking) => {
+          const event = (allData.events || []).find(
+            (item) => item.id === booking.eventId,
+          );
+          return {
+            ...booking,
+            evento: booking.eventTitle || event?.title || booking.type || "",
+          };
+        })
+      : data;
+
   // Flatten and collect all keys
-  const flatData = data.map((row) => {
+  const flatData = rowsForExport.map((row) => {
     const flat = {};
     Object.entries(row).forEach(([key, val]) => {
       if (val?.toDate) flat[key] = val.toDate().toISOString();
