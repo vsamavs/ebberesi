@@ -62,12 +62,14 @@ export default async function handler(req, res) {
     const capture = await captureRes.json();
 
     if (capture.status === 'COMPLETED') {
-      // await db.collection('bookings').doc(bookingId).update({
-      //   status: 'paid',
-      //   paymentId: capture.id,
-      //   paidAt: admin.firestore.FieldValue.serverTimestamp(),
-      // });
-      await confirmBooking(db, bookingId, capture.id);
+      // The order ID remains paymentId. Prima nota needs the distinct Capture ID.
+      const completedCaptures = (capture.purchase_units ?? [])
+        .flatMap((unit) => unit.payments?.captures ?? [])
+        .filter((payment) => payment.status === 'COMPLETED');
+      // Don't assign a booking an arbitrary ID if the response is ambiguous.
+      const captureId = completedCaptures.length === 1 ? completedCaptures[0].id : null;
+      const paypalCaptureId = typeof captureId === 'string' ? captureId.trim() : '';
+      await confirmBooking(db, bookingId, capture.id, { paypalCaptureId });
 
       // Get booking data for email
       const bookingDoc = await db.collection('bookings').doc(bookingId).get();
