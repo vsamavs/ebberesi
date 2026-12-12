@@ -4,7 +4,7 @@
 import admin from 'firebase-admin';
 import { syncEventSubscriber } from './mailerlite.js';
 
-export async function confirmBooking(db, bookingId, paymentId) {
+export async function confirmBooking(db, bookingId, paymentId, { paypalCaptureId } = {}) {
   const bookingRef = db.collection('bookings').doc(bookingId);
   const bookingDoc = await bookingRef.get();
   if (!bookingDoc.exists) {
@@ -22,6 +22,7 @@ export async function confirmBooking(db, bookingId, paymentId) {
   await bookingRef.update({
     status: 'paid',
     paymentId,
+    ...(paypalCaptureId ? { paypalCaptureId } : {}),
     paidAt: admin.firestore.FieldValue.serverTimestamp(),
   });
 

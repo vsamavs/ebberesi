@@ -899,6 +899,7 @@ window.exportCSV = function (collectionName) {
           return {
             ...booking,
             evento: booking.eventTitle || event?.title || booking.type || "",
+            paypalCaptureId: booking.paypalCaptureId ?? "",
           };
         })
       : data;
